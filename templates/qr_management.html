@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-header-flex">
+    <div class="page-title">
+        <h1 style="color: #1e293b; font-weight: 800;">Management QR Code</h1>
+        <p style="margin: 0; color: #64748b; font-size: 0.9rem;">Kelola dan cetak kode identifikasi aset secara massal.
+        </p>
+    </div>
+</div>
+
+<div class="qr-summary-area">
+    <div class="qr-info-text">
+        <i class="fas fa-info-circle"></i>
+        <span>Total <strong>{{ total_assets }}</strong> aset terdaftar. Ada <strong>{{ missing_qr_count }}</strong> aset
+            belum memiliki QR Code.</span>
+    </div>
+    <a href="#" class="btn-report-v2">
+        <i class="fas fa-file-pdf"></i>
+        Report PDF
+    </a>
+</div>
+
+<div class="qr-filter-bar">
+    <div class="filter-left-group">
+        <div class="filter-search-input">
+            <i class="fas fa-search"></i>
+            <input type="text" placeholder="Cari Kode atau Nama Aset...">
+        </div>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 15px;">
+        <div class="filter-tabs">
+            <button class="filter-tab active">
+                All <span class="count-pill">{{ total_assets }}</span>
+            </button>
+            <button class="filter-tab">
+                Missing <span class="count-pill">{{ missing_qr_count }}</span>
+            </button>
+            <button class="filter-tab">
+                Ready <span class="count-pill">{{ ready_qr_count }}</span>
+            </button>
+        </div>
+
+        <a href="{{ url_for('regenerate_all_qr') }}" class="btn-update-ip"
+            onclick="return confirm('Regenerate all QR codes? This will update URLs to your current network IP.')">
+            <i class="fas fa-sync-alt"></i>
+            Update IP
+        </a>
+
+        <a href="{{ url_for('print_selection') }}" class="btn-print-view-v2">
+            <i class="fas fa-print"></i>
+            Print QR Label
+        </a>
+    </div>
+</div>
+
+<div class="qr-grid-v2">
+    {% for asset in assets %}
+    <div class="qr-card-v2">
+        <div class="asset-card-category">{{ asset.jenis_aset }}</div>
+        <div class="asset-card-id">#{{ asset.kode_aset }}</div>
+
+        <div class="qr-image-wrapper">
+            <img src="{{ url_for('static', filename='qrcode/' + asset.qr_code) if asset.qr_code else '' }}"
+                alt="QR Code" onerror="this.src='https://placehold.co/150x150?text=Missing'">
+        </div>
+
+        <div class="qr-card-footer">
+            <div class="status-ready-badge">
+                <i class="fas fa-check-circle"></i> READY
+            </div>
+            <div class="qr-card-actions">
+                <a href="{{ url_for('static', filename='qrcode/' + asset.qr_code) if asset.qr_code else '#' }}"
+                    class="qr-action-btn-mini" download title="Download">
+                    <i class="fas fa-download"></i>
+                </a>
+                <a href="{{ url_for('generate_single_qr', id=asset.id) }}" class="qr-action-btn-mini"
+                    title="Regenerate">
+                    <i class="fas fa-sync-alt"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block title %}Register - MA Al-Mufassir Asset Management{% endblock %}
+
+{% block content %}
+<style>
+    /* Override base container for custom register layout */
+    .app-container {
+        display: block !important;
+    }
+
+    .main-content {
+        margin-left: 0 !important;
+        width: 100% !important;
+        background: white;
+    }
+
+    .container {
+        padding: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        border: none !important;
+    }
+
+    body {
+        background: white;
+        height: 100vh;
+        overflow: hidden;
+    }
+</style>
+
+<div class="login-container">
+    <!-- Left Panel: Hero Image & Branding -->
+    <div class="login-left"
+        style="background: linear-gradient(rgba(20, 83, 45, 0.8), rgba(20, 83, 45, 0.8)), url('{{ url_for('static', filename='bg_register.png') }}'); background-size: cover; background-position: center;">
+        <div class="login-brand">
+            <div class="login-brand-icon"
+                style="background: rgba(255, 255, 255, 0.15); border: 1.5px solid rgba(255, 255, 255, 0.3);">
+                <i class="fas fa-leaf" style="color: white;"></i>
+            </div>
+            <div
+                style="font-weight: 800; font-size: 1.2rem; letter-spacing: 0.5px; font-family: 'Inter', sans-serif; color: white;">
+                MA Al Mufassir
+            </div>
+        </div>
+
+        <div class="login-hero-content">
+            <h1 style="font-size: 3.2rem; font-weight: 800; line-height: 1.1; margin-bottom: 25px;">Managing
+                Institutional Excellence.</h1>
+            <p style="font-size: 1.05rem; opacity: 0.9; line-height: 1.6;">Join the digital transformation of MA Al
+                Mufassir. Securely manage and track all laboratory assets in one centralized platform.</p>
+        </div>
+
+        <div class="login-left-footer" style="opacity: 0.7;">
+            <div style="display: flex; align-items: center;">
+                <span class="status-dot"></span>
+                System Optimized
+            </div>
+            <span style="margin: 0 10px;">&bull;</span>
+            <span>EDUSECURE v2.4</span>
+        </div>
+    </div>
+
+    <!-- Right Panel: Register Form -->
+    <div class="login-right">
+        <div class="login-right-inner" style="max-width: 580px; position: relative;">
+            <div style="position: absolute; top: -60px; right: 0; font-size: 0.85rem; color: #64748b;">
+                Need help? <a href="mailto:support@almufassir.sch.id" class="contact-admin">Contact Support</a>
+            </div>
+
+            <div class="login-form-header" style="margin-bottom: 35px;">
+                <h2 style="font-size: 2.4rem; font-weight: 800; color: #1e293b; margin-bottom: 8px;">Register Your
+                    Account</h2>
+                <p style="color: #64748b; font-size: 0.95rem;">Fill in the details below to create your staff or
+                    technician account.</p>
+            </div>
+
+            <form method="post">
+                <div class="register-grid-2">
+                    <div class="form-group">
+                        <label class="form-label-top">Full Name</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-user"></i>
+                            <input type="text" name="full_name" class="form-input" required
+                                placeholder="e.g. Ahmad Fauzi">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label-top">Employee ID / NIP</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-id-card"></i>
+                            <input type="text" name="nip" class="form-input" required placeholder="Enter your NIP">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="register-grid-2">
+                    <div class="form-group">
+                        <label class="form-label-top">Unit / Department</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-building"></i>
+                            <input type="text" name="department" class="form-input" required
+                                placeholder="e.g. IT Science Lab">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label-top">System Role</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-user-tag"></i>
+                            <select name="role" class="form-input" required
+                                style="padding-left: 45px; appearance: none; background: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%2394a3b8%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C/polyline%3E%3C/svg%3E') no-repeat right 15px center; background-size: 18px;">
+                                <option value="">Select your role</option>
+                                <option value="Staff">Staff</option>
+                                <option value="Admin">Admin</option>
+                                <option value="Technician">Technician</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label-top">Email Address</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" name="email" class="form-input" required
+                            placeholder="staff@almufassir.sch.id">
+                    </div>
+                </div>
+
+                <div class="register-grid-2">
+                    <div class="form-group">
+                        <label class="form-label-top">Password</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" name="password" id="passwordField" class="form-input" required
+                                placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;">
+                            <i class="far fa-eye password-toggle" onclick="togglePassword('passwordField')"
+                                style="right: 15px; cursor: pointer; color: #94a3b8;"></i>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label-top">Confirm Password</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-history"></i>
+                            <input type="password" name="confirm_password" id="confirmPasswordField" class="form-input"
+                                required placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;">
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-login btn-register-premium" style="margin-top: 10px;">
+                    Create Account <i class="fas fa-arrow-right"></i>
+                </button>
+            </form>
+
+            <div style="text-align: center; margin-top: 25px; font-size: 0.9rem; color: #64748b;">
+                Already have an account? <a href="{{ url_for('login') }}" class="contact-admin">Login here</a>
+            </div>
+
+            <div class="register-footer" style="color: #cbd5e1; font-size: 0.65rem; gap: 15px; margin-top: 35px;">
+                <div class="partner-line" style="background: #f1f5f9;"></div>
+                INSTITUTIONAL PARTNER
+                <div class="partner-line" style="background: #f1f5f9;"></div>
+                EDUSECURE V2.4
+            </div>
+        </div>
+
+        <div
+            style="position: absolute; bottom: 30px; text-align: center; width: 100%; font-size: 0.75rem; color: #94a3b8; opacity: 0.8;">
+            &copy; 2024 MA Al Mufassir Computer Lab Asset Management. All rights reserved.
+        </div>
+    </div>
+</div>
+
+<script>
+    function togglePassword(fieldId) {
+        const passwordField = document.getElementById(fieldId);
+        const icon = event.target;
+        if (passwordField.type === "password") {
+            passwordField.type = "text";
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        } else {
+            passwordField.type = "password";
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        }
+    }
+</script>
+{% endblock %}

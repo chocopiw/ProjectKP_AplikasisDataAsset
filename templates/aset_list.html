@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-header-flex">
+    <div class="page-title">
+        <h1 style="color: #1e293b; font-weight: 800;">Daftar Aset Laboratorium</h1>
+        <p style="margin: 0; color: #64748b; font-size: 0.9rem;">Kelola semua data inventaris laboratorium komputer.</p>
+    </div>
+    <div class="header-actions">
+        <a href="{{ url_for('tambah_aset') }}" class="btn-primary"
+            style="background: #16a34a; border-radius: 12px; padding: 12px 25px;">
+            <i class="fas fa-plus"></i> Tambah Aset Baru
+        </a>
+    </div>
+</div>
+
+<div class="crud-container" style="margin-top: 30px;">
+    <table class="asset-table-v2">
+        <thead>
+            <tr>
+                <th style="width: 80px;">QR</th>
+                <th style="width: 150px;">Kode Aset</th>
+                <th>Nama Aset & Spesifikasi</th>
+                <th>Jenis</th>
+                <th style="width: 150px;">Kondisi</th>
+                <th style="width: 150px;">Rekomendasi</th>
+                <th>Lokasi</th>
+                <th style="text-align: right;">Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for asset in aset_list %}
+            <tr class="asset-row-v2">
+                <td class="qr-mini-cell">
+                    <img src="{{ url_for('static', filename='qrcode/' + asset.qr_code) if asset.qr_code else '' }}"
+                        alt="QR" onerror="this.src='https://placehold.co/100x100?text=?'">
+                </td>
+                <td class="asset-code-v2">{{ asset.kode_aset }}</td>
+                <td class="asset-info-combined">
+                    <span class="asset-name-v2">{{ asset.nama_aset }}</span>
+                    <span class="asset-desc-v2">{{ asset.spesifikasi[:80] + '...' if asset.spesifikasi and
+                        asset.spesifikasi|length > 80 else asset.spesifikasi or '-' }}</span>
+                </td>
+                <td style="color: #64748b; font-size: 0.85rem;">{{ asset.jenis_aset }}</td>
+                <td>
+                    {% set cond_class = 'baik' if 'Baik' in asset.kondisi else ('rusak-ringan' if 'Ringan' in
+                    asset.kondisi else 'rusak-berat') %}
+                    <span class="pill-badge-v2 {{ cond_class }}">{{ asset.kondisi }}</span>
+                </td>
+                <td>
+                    <span
+                        class="recommendation-badge {{ 'routine' if 'Rutin' in asset.rekomendasi else 'urgent' if 'Service' in asset.rekomendasi else 'replace' if 'Ganti' in asset.rekomendasi else 'wait' }}"
+                        style="padding: 5px 10px; font-size: 0.75rem;">
+                        {{ asset.rekomendasi }}
+                    </span>
+                </td>
+                <td style="color: #64748b; font-size: 0.9rem;">{{ asset.lokasi }}</td>
+                <td>
+                    <div class="management-action-btns" style="justify-content: flex-end;">
+                        <a href="{{ url_for('detail_aset', id=asset.id) }}" class="action-btn-circle view"
+                            title="Detail">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                        <a href="{{ url_for('edit_aset', id=asset.id) }}" class="action-btn-circle edit" title="Edit">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <a href="{{ url_for('hapus_aset', id=asset.id) }}" class="action-btn-circle delete"
+                            title="Hapus" onclick="return confirm('Hapus aset ini?')">
+                            <i class="fas fa-trash-alt"></i>
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="8"
+                    style="text-align: center; padding: 60px; color: #94a3b8; background: white; border-radius: 16px;">
+                    <i class="fas fa-search"
+                        style="font-size: 2.5rem; margin-bottom: 20px; display: block; opacity: 0.2;"></i>
+                    Belum ada data aset yang terdaftar.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

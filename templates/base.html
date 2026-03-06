@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MA Al-Mufassir - Asset Management{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=1.9">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        .flash-messages {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        {% if session.get('user_id') %}
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo-icon">
+                    <img src="{{ url_for('static', filename='logo_sekolah.png') }}" alt="Logo"
+                        style="width: 100%; height: 100%; object-fit: contain;">
+                </div>
+                <div class="logo-text">
+                    <h3>MA Al Mufassir</h3>
+                    <p>LAB ASSET MANAGER</p>
+                </div>
+            </div>
+
+            <nav class="sidebar-menu">
+                <a href="{{ url_for('dashboard') }}"
+                    class="menu-item {{ 'active' if request.path == url_for('dashboard') }}">
+                    <i class="fas fa-th-large"></i> Dashboard
+                </a>
+                <a href="{{ url_for('daftar_aset') }}"
+                    class="menu-item {{ 'active' if request.path == url_for('daftar_aset') or (request.path.startswith('/aset') and 'scan' not in request.path and 'qr-management' not in request.path and 'print-selection' not in request.path and 'reports' not in request.path and 'settings' not in request.path) }}">
+                    <i class="fas fa-list-ul"></i> Asset List
+                </a>
+                <a href="{{ url_for('qr_management') }}"
+                    class="menu-item {{ 'active' if request.path == url_for('qr_management') }}">
+                    <i class="fas fa-qrcode"></i> QR Management
+                </a>
+                <a href="{{ url_for('reports') }}"
+                    class="menu-item {{ 'active' if request.path == url_for('reports') }}">
+                    <i class="fas fa-file-alt"></i> Reports
+                </a>
+                <a href="{{ url_for('settings') }}"
+                    class="menu-item {{ 'active' if request.path == url_for('settings') }}">
+                    <i class="fas fa-cog"></i> Settings
+                </a>
+                <a href="{{ url_for('logout') }}" class="menu-item"
+                    style="color: #fca5a5; margin-top: 30px; font-weight: 500; opacity: 0.8;">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <a href="{{ url_for('tambah_aset') }}" class="btn-sidebar-add">
+                    <i class="fas fa-plus-circle"></i> Add New Asset
+                </a>
+                <div class="user-sidebar-card">
+                    <div class="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="user-info-brief">
+                        <h4>{{ session.get('username', 'Admin Lab') }}</h4>
+                        <p>Lab Coordinator</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+        {% endif %}
+
+        <div class="main-content {{ 'full-width' if not session.get('user_id') else '' }}">
+            {% if session.get('user_id') %}
+            <!-- Top Header -->
+            <header class="top-header">
+                <div class="search-container">
+                    <form action="{{ url_for('daftar_aset') }}" method="get" class="search-input-group">
+                        <i class="fas fa-search"></i>
+                        <input type="text" name="q" placeholder="Search assets, IDs, or maintenance logs..."
+                            value="{{ request.args.get('q', '') }}">
+                    </form>
+                </div>
+
+                <div class="header-actions">
+                    <div class="notification-wrapper">
+                        <button class="header-icon-btn" id="notificationBtn">
+                            <i class="far fa-bell"></i>
+                            {% if notification_count > 0 %}
+                            <span class="notification-badge">{{ notification_count }}</span>
+                            {% endif %}
+                        </button>
+                        <div class="notification-dropdown" id="notificationDropdown">
+                            <div class="notification-header">
+                                <h4>Notifikasi</h4>
+                                <span class="notification-count-text">{{ notification_count }} aset perlu
+                                    perbaikan</span>
+                            </div>
+                            <div class="notification-list">
+                                {% if notification_count > 0 %}
+                                <div class="notification-item">
+                                    <i class="fas fa-exclamation-triangle" style="color: #f59e0b;"></i>
+                                    <div class="notification-content">
+                                        <p><strong>{{ notification_count }} Aset Memerlukan Perbaikan</strong></p>
+                                        <small>Klik untuk melihat laporan lengkap</small>
+                                    </div>
+                                </div>
+                                <a href="{{ url_for('reports') }}" class="notification-action-btn">
+                                    Lihat Laporan Lengkap <i class="fas fa-arrow-right"></i>
+                                </a>
+                                {% else %}
+                                <div class="notification-empty">
+                                    <i class="fas fa-check-circle" style="color: #10b981; font-size: 2rem;"></i>
+                                    <p>Semua aset dalam kondisi baik!</p>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <a href="{{ url_for('settings') }}" class="header-icon-btn"><i class="fas fa-cog"></i></a>
+                    <div class="today-btn">
+                        <i class="far fa-calendar-alt"></i>
+                        <span id="currentDate">TODAY</span>
+                    </div>
+                    <script>
+                        document.getElementById('currentDate').innerText = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+
+                        // Notification dropdown toggle
+                        const notifBtn = document.getElementById('notificationBtn');
+                        const notifDropdown = document.getElementById('notificationDropdown');
+
+                        notifBtn.addEventListener('click', function (e) {
+                            e.stopPropagation();
+                            notifDropdown.classList.toggle('show');
+                        });
+
+                        // Close dropdown when clicking outside
+                        document.addEventListener('click', function (e) {
+                            if (!notifDropdown.contains(e.target) && e.target !== notifBtn) {
+                                notifDropdown.classList.remove('show');
+                            }
+                        });
+                    </script>
+                </div>
+            </header>
+            {% endif %}
+
+            <main class="container">
+                {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                <div class="flash-messages">
+                    {% for message in messages %}
+                    <div class="flash" style="padding: 15px; border-radius: 10px; margin-bottom: 20px;">{{ message }}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                {% endwith %}
+
+                {% block content %}{% endblock %}
+
+                {% if session.get('user_id') %}
+                <footer
+                    style="margin-top: 50px; padding: 20px 0; text-align: center; border-top: 1px solid var(--border-color);">
+                    <p style="font-size: 0.9rem; color: var(--text-secondary);">
+                        Technical issues? <a href="mailto:admin@almufassir.sch.id" class="contact-admin"
+                            style="color: #2d6a4f; font-weight: 700; text-decoration: none;">Contact Administrator</a>
+                    </p>
+                </footer>
+                {% endif %}
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // Set current date
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        if (document.getElementById('current-date')) {
+            document.getElementById('current-date').textContent = new Date().toLocaleDateString('id-ID', options);
+        }
+
+        // SweetAlert2 Notification for Flash Messages
+        document.addEventListener('DOMContentLoaded', function () {
+            {% with messages = get_flashed_messages(with_categories = true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            Swal.fire({
+                icon: '{{ "success" if category == "success" else "error" if category == "error" else "warning" if category == "warning" else "info" if category == "info" else "info" }}',
+                title: '{{ "Berhasil" if category == "success" else "Gagal" if category == "error" else "Perhatian" if category == "warning" else "Informasi" if category == "info" else "Pesan" }}',
+                text: '{{ message }}',
+                confirmButtonColor: '#14532d'
+            });
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+        });
+    </script>
+</body>
+
+</html>

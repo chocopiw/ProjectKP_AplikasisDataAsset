@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="breadcrumbs" style="color: #64748b; font-size: 0.85rem; margin-bottom: 25px;">
+    Assets &nbsp; <i class="fas fa-chevron-right" style="font-size: 0.6rem;"></i> &nbsp;
+    {{ aset.jenis_aset }} &nbsp; <i class="fas fa-chevron-right" style="font-size: 0.6rem;"></i> &nbsp;
+    <span style="color: #1e293b; font-weight: 700;">{{ aset.nama_aset }} Preview</span>
+</div>
+
+<div class="preview-page-container">
+    <div class="preview-main-area">
+        <div class="preview-label-text">
+            <i class="far fa-eye" style="margin-right: 8px;"></i> Card Preview
+        </div>
+
+        <div class="premium-id-card" id="printable-card">
+            <!-- Decorative patterns -->
+            <div class="card-pattern-top"></div>
+            <div class="card-pattern-bottom"></div>
+
+            <div class="card-header-v2">
+                <div class="card-logo-box">
+                    <i class="fas fa-university"></i>
+                </div>
+                <div class="card-branding">
+                    <h2>INVENTARIS</h2>
+                    <p>YAYASAN PENDIDIKAN AL MUFASSIR<br>MADRASAH ALIYAH AL MUFASSIR BANDUNG</p>
+                </div>
+            </div>
+
+            <div class="card-body-v2">
+                <div class="card-info-fields">
+                    <div class="info-row-mini">
+                        <span class="label">Kode Barang</span>
+                        <span class="value"><span class="code-pill-mini">: {{ aset.kode_aset }}</span></span>
+                    </div>
+                    <div class="info-row-mini">
+                        <span class="label">Sub Unit</span>
+                        <span class="value">: {{ aset.lokasi }}</span>
+                    </div>
+                    <div class="info-row-mini">
+                        <span class="label">Nama Barang</span>
+                        <span class="value">: {{ aset.nama_aset }}</span>
+                    </div>
+                    <div class="info-row-mini">
+                        <span class="label">Asal Barang</span>
+                        <span class="value">: Pengadaan Sekolah</span>
+                    </div>
+                </div>
+
+                <div class="card-qr-section">
+                    <div class="qr-box-rounded">
+                        <img src="{{ url_for('static', filename='qrcode/' + aset.qr_code) if aset.qr_code else '' }}"
+                            alt="QR">
+                    </div>
+                    <div class="scan-hint-text">Scan for details</div>
+                </div>
+            </div>
+
+            <div class="card-footer-v2">
+                TAHUN PEROLEHAN: {{ aset.tahun_pengadaan }}
+            </div>
+        </div>
+
+        <p style="margin-top: 30px; font-style: italic; color: #94a3b8; font-size: 0.85rem;">
+            Note: Dimensions optimized for standard 85mm x 54mm card printing.
+        </p>
+    </div>
+
+    <!-- Sidebar actions -->
+    <div class="print-actions-sidebar">
+        <div class="action-section-title">
+            <i class="fas fa-print" style="color: #10b981;"></i> Print Actions
+        </div>
+
+        <button class="btn-print-large" onclick="window.print()">
+            <i class="fas fa-print"></i> Print Card
+        </button>
+        <button class="btn-pdf-outline">
+            <i class="fas fa-file-pdf"></i> Download PDF
+        </button>
+
+        <div class="settings-divider"></div>
+
+        <div class="action-section-title" style="font-size: 0.75rem; color: #94a3b8; margin-bottom: 20px;">
+            PRINT SETTINGS
+        </div>
+
+        <div class="setting-row">
+            <span class="setting-label">Double Sided</span>
+            <label class="switch">
+                <input type="checkbox">
+                <span class="slider"></span>
+            </label>
+        </div>
+
+        <div class="setting-row">
+            <span class="setting-label">Show QR Only</span>
+            <label class="switch">
+                <input type="checkbox">
+                <span class="slider"></span>
+            </label>
+        </div>
+
+        <div class="setting-row">
+            <span class="setting-label">High Quality</span>
+            <label class="switch">
+                <input type="checkbox" checked>
+                <span class="slider"></span>
+            </label>
+        </div>
+
+        <div class="print-notice">
+            <i class="fas fa-info-circle"></i>
+            Make sure printer scaling is set to 100% and background graphics are enabled in print dialog.
+        </div>
+    </div>
+</div>
+
+<div style="margin-top: 60px; text-align: center; font-size: 0.8rem; color: #94a3b8;">
+    &copy; 2023 YAYASAN PENDIDIKAN AL MUFASSIR. All rights reserved.
+</div>
+{% endblock %}

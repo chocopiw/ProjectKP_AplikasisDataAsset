@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-header-flex">
+    <div class="page-title">
+        <h1 style="font-size: 2.2rem; font-weight: 800; color: #1e293b; margin-bottom: 5px;">Dashboard Overview</h1>
+        <p style="margin: 0; color: #64748b; font-size: 1rem;">Real-time equipment status for MA Al Mufassir computer
+            lab
+        </p>
+    </div>
+    <a href="{{ url_for('qr_management') }}" class="btn-print-pending">
+        <i class="fas fa-print"></i> Print Pending QR Codes
+    </a>
+</div>
+
+<div class="stats-grid-new">
+    <div class="stat-card-new">
+        <div class="stat-main">
+            <div class="stat-label">TOTAL ASSETS</div>
+            <div class="stat-value">{{ total_assets }}</div>
+            <div class="stat-trend up"><i class="fas fa-chart-line"></i> +2% this month</div>
+        </div>
+        <div class="stat-visual">
+            <i class="far fa-clipboard"></i>
+        </div>
+    </div>
+    <div class="stat-card-new">
+        <div class="stat-main">
+            <div class="stat-label">HEALTHY ASSETS</div>
+            <div class="stat-value">{{ healthy_assets }}</div>
+            <div class="stat-trend stable"><i class="fas fa-check-circle"></i> All systems stable</div>
+        </div>
+        <div class="stat-visual green">
+            <i class="fas fa-check"></i>
+        </div>
+    </div>
+    <div class="stat-card-new">
+        <div class="stat-main">
+            <div class="stat-label">REPAIR REQUIRED</div>
+            <div class="stat-value">{{ repair_assets }}</div>
+            <div class="stat-trend alert"><i class="fas fa-exclamation-triangle"></i> Requires attention</div>
+        </div>
+        <div class="stat-visual orange">
+            <i class="fas fa-wrench"></i>
+        </div>
+    </div>
+</div>
+
+<div class="dashboard-main-grid">
+    <!-- Left: Activity -->
+    <div class="glass-card">
+        <div class="card-header-flex">
+            <h3>Recent Lab Activity</h3>
+            <a href="{{ url_for('daftar_aset') }}">View All</a>
+        </div>
+        <div class="table-responsive-new">
+            <table class="modern-table">
+                <thead>
+                    <tr>
+                        <th>ASSET ID</th>
+                        <th>ASSET NAME</th>
+                        <th>TYPE</th>
+                        <th>STATUS</th>
+                        <th>RECOMMENDATION</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for asset in recent_assets %}
+                    <tr>
+                        <td class="id-cell">{{ asset.kode_aset }}</td>
+                        <td class="name-cell">
+                            <div class="asset-icon-small">
+                                <i
+                                    class="{{ 'fas fa-desktop' if asset.jenis_aset == 'Komputer' else 'fas fa-print' if asset.jenis_aset == 'Printer' else 'fas fa-network-wired' }}"></i>
+                            </div>
+                            {{ asset.nama_aset }}
+                        </td>
+                        <td class="type-cell">{{ asset.jenis_aset }}</td>
+                        <td>
+                            <span class="pill-badge {{ 'active' if 'Baik' in asset.kondisi else 'maintenance' }}">
+                                {{ 'ACTIVE' if 'Baik' in asset.kondisi else 'MAINTENANCE' }}
+                            </span>
+                        </td>
+                        <td>
+                            <span
+                                class="recommendation-badge {{ 'routine' if 'Rutin' in asset.rekomendasi else 'urgent' if 'Service' in asset.rekomendasi else 'replace' if 'Ganti' in asset.rekomendasi else 'wait' }}"
+                                style="padding: 4px 8px; font-size: 0.7rem;">
+                                {{ asset.rekomendasi }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Right: Summary & Queue -->
+    <div class="right-column-grid">
+        <div class="glass-card">
+            <div class="card-header-flex">
+                <h3>Condition Summary</h3>
+            </div>
+            <div class="donut-wrapper">
+                <svg width="180" height="180" viewBox="0 0 180 180">
+                    <circle cx="90" cy="90" r="75" fill="none" stroke="#f1f5f9" stroke-width="15"></circle>
+                    {% set percent = (healthy_assets / total_assets * 100) if total_assets > 0 else 0 %}
+                    {% set dash = percent * 4.71 %}
+                    <circle cx="90" cy="90" r="75" fill="none" stroke="#2d6a4f" stroke-width="15"
+                        stroke-dasharray="{{ dash }} 471" stroke-dashoffset="0" transform="rotate(-90 90 90)"></circle>
+                </svg>
+                <div class="donut-center">
+                    <div class="donut-big-num">{{ total_assets }}</div>
+                    <div class="donut-sub">TOTAL ASSETS</div>
+                </div>
+            </div>
+            <div class="summary-legend">
+                <div class="legend-row">
+                    <span><i class="fas fa-circle" style="color: #2d6a4f;"></i> Good Condition</span>
+                    <strong>{{ healthy_assets }}</strong>
+                </div>
+                <div class="legend-row">
+                    <span><i class="fas fa-circle" style="color: #ff8a5c;"></i> Repair Needed</span>
+                    <strong>{{ repair_assets }}</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="qr-queue-card">
+            <div class="queue-header">
+                <i class="fas fa-qrcode"></i>
+                <h3>QR Queue</h3>
+            </div>
+            <p>There are 5 assets awaiting label printing. Ensure labels are verified before batch printing.</p>
+            <div class="queue-visual">
+                <div class="queue-item"></div>
+                <div class="queue-item"></div>
+                <div class="queue-item opacity-50"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

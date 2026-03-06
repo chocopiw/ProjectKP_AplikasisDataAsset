@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-header-flex" style="margin-bottom: 30px;">
+    <div style="display: flex; align-items: center; gap: 20px;">
+        <a href="{{ url_for('qr_management') }}" class="header-icon-btn" title="Back">
+            <i class="fas fa-arrow-left"></i>
+        </a>
+        <div class="page-title">
+            <h1 style="color: #1e293b; font-weight: 800;">Print Selection</h1>
+            <p style="margin: 0; color: #64748b; font-size: 0.9rem;">Select assets to include in the print job</p>
+        </div>
+    </div>
+    <div class="header-actions">
+        <button onclick="printSelected()" class="btn-primary"
+            style="background: #16a34a; border-radius: 12px; padding: 12px 25px;">
+            <i class="fas fa-print"></i> Print Selected
+        </button>
+        <button onclick="window.print()" class="btn-report-v2"
+            style="background: white; border-radius: 12px; padding: 12px 25px;">
+            <i class="fas fa-file-pdf"></i> Export PDF
+        </button>
+    </div>
+</div>
+
+<div class="qr-info-text"
+    style="background: #f8fafc; padding: 15px 25px; border-radius: 12px; margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center; border: 1px dashed #e2e8f0;">
+    <div style="font-size: 0.85rem; color: #64748b;">
+        <i class="fas fa-check-double" style="margin-right: 10px; color: #16a34a;"></i>
+        Check the boxes on labels you wish to print. All labels use the premium school format.
+    </div>
+    <div style="display: flex; gap: 15px;">
+        <button onclick="selectAll()"
+            style="background: none; border: none; color: #16a34a; font-weight: 800; font-size: 0.75rem; cursor: pointer; text-transform: uppercase; letter-spacing: 0.5px;">Select
+            All</button>
+        <button onclick="deselectAll()"
+            style="background: none; border: none; color: #94a3b8; font-weight: 800; font-size: 0.75rem; cursor: pointer; text-transform: uppercase; letter-spacing: 0.5px;">Deselect
+            All</button>
+    </div>
+</div>
+
+<div class="crud-container">
+    <div class="qr-grid-v2" id="printable-area" style="grid-template-columns: repeat(4, 1fr);">
+        {% for asset in assets %}
+        <div class="label-selection-card" data-id="{{ asset.id }}" onclick="toggleSelection(this)">
+            <div class="selection-check">
+                <i class="fas fa-check"></i>
+            </div>
+            <input type="checkbox" class="qr-checkbox" style="display: none;">
+
+            <div class="qr-preview-box">
+                <img src="{{ url_for('static', filename='qrcode/' + asset.qr_code) if asset.qr_code else '' }}" alt="QR"
+                    onerror="this.src='https://placehold.co/100x100?text=?'">
+            </div>
+
+            <div class="asset-code">{{ asset.kode_aset }}</div>
+            <div class="asset-name">{{ asset.nama_aset }}</div>
+
+            <!-- Data for Printing -->
+            <div class="print-data" style="display: none;" data-code="{{ asset.kode_aset }}"
+                data-qr="{{ url_for('static', filename='qrcode/' + asset.qr_code) if asset.qr_code else '' }}">
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Container for Generated Print Content -->
+<div id="print-wrapper" style="display: none;">
+    <div class="print-container-v2" id="print-content">
+        <!-- Labels will be injected here -->
+    </div>
+</div>
+
+<script>
+    function toggleSelection(el) {
+        el.classList.toggle('selected');
+        const checkbox = el.querySelector('.qr-checkbox');
+        checkbox.checked = el.classList.contains('selected');
+    }
+
+    function selectAll() {
+        document.querySelectorAll('.label-selection-card').forEach(el => {
+            if (!el.classList.contains('selected')) toggleSelection(el);
+        });
+    }
+
+    function deselectAll() {
+        document.querySelectorAll('.label-selection-card').forEach(el => {
+            if (el.classList.contains('selected')) toggleSelection(el);
+        });
+    }
+
+    function printSelected() {
+        const selected = document.querySelectorAll('.label-selection-card.selected');
+        if (selected.length === 0) {
+            alert('Please select at least one asset to print!');
+            return;
+        }
+
+        const printContent = document.getElementById('print-content');
+        printContent.innerHTML = '';
+
+        selected.forEach(el => {
+            const data = el.querySelector('.print-data');
+            const code = data.getAttribute('data-code');
+            const qrSrc = data.getAttribute('data-qr');
+            const schoolLogo = "{{ url_for('static', filename='logo_sekolah.png') }}";
+
+            const labelHTML = `
+                <div class="premium-label">
+                    <div class="label-header-v2">
+                        <div class="label-header-left">
+                            <div class="org-logo"></div>
+                            <div class="org-text">
+                                <div class="sub">Yayasan Al Mufassir</div>
+                                <div class="main">MA AL MUFASSIR</div>
+                            </div>
+                        </div>
+                        <div class="label-header-right">
+                            <img src="${schoolLogo}" alt="Logo">
+                        </div>
+                    </div>
+                    <div class="label-body-v2">
+                        <div class="label-asset-code">${code}</div>
+                        <div class="label-qr-box">
+                            <img src="${qrSrc}" alt="QR">
+                        </div>
+                    </div>
+                    <div class="label-footer-v2">MA AL MUFASSIR ASSET MANAGEMENT SYSTEM</div>
+                </div>
+            `;
+            printContent.innerHTML += labelHTML;
+        });
+
+        const printWindow = window.open('', '_blank');
+        const styles = document.querySelectorAll('style, link[rel="stylesheet"]');
+
+        printWindow.document.write('<html><head><title>Print Asset Labels</title>');
+
+        // Copy relevant styles
+        styles.forEach(style => {
+            printWindow.document.write(style.outerHTML);
+        });
+
+        // Add specific print styles
+        printWindow.document.write('<style>body{background:white;margin:0;padding:20px; font-family: sans-serif;} .print-container-v2{display:grid; grid-template-columns:repeat(2, 1fr); gap:15px;}</style>');
+
+        printWindow.document.write('</head><body>');
+        printWindow.document.write('<div class="print-container-v2">' + printContent.innerHTML + '</div>');
+        printWindow.document.write('</body></html>');
+        printWindow.document.close();
+
+        // Wait for styles to load before printing
+        printWindow.onload = function () {
+            printWindow.print();
+        };
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}Login - MA Al-Mufassir Asset Management{% endblock %}
+
+{% block content %}
+<style>
+    /* Override base container for custom login layout */
+    .app-container {
+        display: block !important;
+    }
+
+    .main-content {
+        margin-left: 0 !important;
+        width: 100% !important;
+        background: white;
+    }
+
+    .container {
+        padding: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        border: none !important;
+    }
+
+    /* Ensure the body doesn't have overflow issues during login */
+    body {
+        overflow: hidden;
+        background: white;
+    }
+
+    /* Hide standard flash messages to avoid duplicate with SweetAlert2 */
+    .flash-messages {
+        display: none !important;
+    }
+</style>
+
+<div class="login-container">
+    <!-- Left Panel: Hero Image & Branding -->
+    <div class="login-left"
+        style="background: linear-gradient(rgba(20, 83, 45, 0.8), rgba(20, 83, 45, 0.7)), url('{{ url_for('static', filename='login_hero.png') }}'); background-size: cover; background-position: center;">
+        <div class="login-brand">
+            <div class="login-brand-icon">
+                <i class="fas fa-box"></i>
+            </div>
+            <div
+                style="font-weight: 800; font-size: 1.1rem; letter-spacing: 1px; font-family: 'Montserrat', sans-serif;">
+                MA AL MUFASSIR</div>
+        </div>
+
+        <div class="login-hero-content">
+            <h1>Preserving Excellence in Digital Learning.</h1>
+            <p>Precision asset management designed for the modern academic environment. Track, monitor, and optimize
+                your laboratory resources with ease.</p>
+        </div>
+
+        <div class="login-left-footer">
+            <div style="display: flex; align-items: center;">
+                <span class="status-dot"></span>
+                System Online
+            </div>
+            <span>&bull;</span>
+            <span>v2.4.0 stable</span>
+        </div>
+    </div>
+
+    <!-- Right Panel: Login Form -->
+    <div class="login-right">
+        <div class="login-right-inner">
+            <div class="login-form-header">
+                <h2>Sistem Informasi<br>Manajemen Aset</h2>
+                <p>Lab Komputer MA Al Mufassir</p>
+            </div>
+
+            <form method="post">
+                <div class="form-group">
+                    <label class="form-label-top">USERNAME OR EMAIL</label>
+                    <input type="text" name="username" class="form-input" required placeholder="Enter your username"
+                        autofocus>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label class="form-label-top">PASSWORD</label>
+                    <div class="password-wrapper">
+                        <input type="password" name="password" id="passwordField" class="form-input" required
+                            placeholder="Enter your password">
+                        <i class="far fa-eye password-toggle" onclick="togglePassword()"></i>
+                    </div>
+                </div>
+
+                <div class="login-extras">
+                    <label class="remember-me">
+                        <input type="checkbox" style="width: 18px; height: 18px; accent-color: #14532d;">
+                        Remember Me
+                    </label>
+                </div>
+
+                <button type="submit" class="btn-login">
+                    Login to Dashboard <i class="fas fa-arrow-right"></i>
+                </button>
+            </form>
+
+            <div class="login-footer-hint">
+                <div style="margin-top: 15px;">
+                    Technical issues? <a href="mailto:admin@almufassir.sch.id" class="contact-admin">Contact
+                        Administrator</a>
+                </div>
+                <div style="margin-top: 25px;">
+                    <img src="{{ url_for('static', filename='logo_sekolah.png') }}" alt="Logo"
+                        style="width: 50px; opacity: 0.4; filter: grayscale(1);">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function togglePassword() {
+        const passwordField = document.getElementById('passwordField');
+        const type = passwordField.getAttribute('type') === 'password' ? 'text' : 'password';
+        passwordField.setAttribute('type', type);
+
+        // Toggle the eye icon
+        const icon = event.target;
+        icon.classList.toggle('fa-eye');
+        icon.classList.toggle('fa-eye-slash');
+    }
+</script>
+{% endblock %}

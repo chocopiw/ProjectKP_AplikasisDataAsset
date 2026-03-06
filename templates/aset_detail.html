@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-header-flex" style="margin-bottom: 20px;">
+    <div class="page-title">
+        <h1 style="color: #1e293b; font-weight: 800;">Asset Detail</h1>
+        <p style="margin: 0; color: #64748b; font-size: 0.95rem;">Complete information for Asset ID: <strong>{{
+                aset.kode_aset }}</strong></p>
+    </div>
+    <div class="header-actions">
+        <a href="{{ url_for('edit_aset', id=aset.id) }}" class="header-icon-btn" title="Edit Aset">
+            <i class="fas fa-edit"></i>
+        </a>
+        <a href="{{ url_for('daftar_aset') }}" class="header-icon-btn" title="Kembali">
+            <i class="fas fa-arrow-left"></i>
+        </a>
+    </div>
+</div>
+
+<div class="detail-v2-container">
+    <!-- Left: Main Information -->
+    <div class="detail-main-info">
+        <div class="detail-header-v2" style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <div>
+                <h1>{{ aset.nama_aset }}</h1>
+                <div class="badge-group">
+                    <span class="type-pill">{{ aset.jenis_aset }}</span>
+                </div>
+            </div>
+            {% set cond_pill = 'baik' if 'Baik' in aset.kondisi else ('rusak-ringan' if 'Ringan' in aset.kondisi else
+            'rusak-berat') %}
+            <span class="pill-badge-v2 {{ cond_pill }}" style="padding: 10px 20px; font-size: 0.85rem;">{{ aset.kondisi
+                }}</span>
+        </div>
+
+        <div class="detail-info-grid">
+            <div class="info-item-v2">
+                <span class="label">Location</span>
+                <span class="value">{{ aset.lokasi }}</span>
+            </div>
+            <div class="info-item-v2">
+                <span class="label">Year Acquired</span>
+                <span class="value">{{ aset.tahun_pengadaan }}</span>
+            </div>
+            <div class="info-item-v2">
+                <span class="label">Quantity</span>
+                <span class="value">{{ aset.jumlah }} Unit(s)</span>
+            </div>
+        </div>
+
+        <div class="spec-section">
+            <span class="label"
+                style="font-size: 0.7rem; font-weight: 800; color: #94a3b8; text-transform: uppercase;">Specification</span>
+            <div class="spec-box-v2">
+                <p>{{ aset.spesifikasi if aset.spesifikasi else 'No specifications provided for this asset.' }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right: Digital ID -->
+    <div class="digital-id-panel">
+        <h3 style="font-weight: 800; color: #1e293b; margin-bottom: 25px;">Asset Digital ID</h3>
+
+        <div class="qr-card-white">
+            <img src="{{ url_for('static', filename='qrcode/' + aset.qr_code) if aset.qr_code else '' }}"
+                alt="Asset QR Code" onerror="this.src='https://placehold.co/200x200?text=Missing'">
+        </div>
+
+        <p style="color: #64748b; font-size: 0.85rem; line-height: 1.5; margin-bottom: 20px;">
+            Scan to verify asset digital record
+        </p>
+
+        <a href="{{ url_for('print_preview_aset', id=aset.id) }}" class="btn-print-card">
+            <i class="fas fa-print"></i>
+            Print Asset Card
+        </a>
+    </div>
+</div>
+{% endblock %}

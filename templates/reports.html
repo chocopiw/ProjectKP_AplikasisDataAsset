@@ -1,0 +1,276 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="printable-wrapper">
+    <div class="dashboard-header-flex">
+        <div class="page-title">
+            <h1 style="color: #1e293b; font-weight: 800;">Laporan Aset</h1>
+            <p style="margin: 0; color: #64748b; font-size: 0.95rem;">Ringkasan kondisi dan inventaris laboratorium.</p>
+        </div>
+        <div class="header-actions">
+            <button onclick="window.print()" class="btn-primary"
+                style="background: #16a34a; border-radius: 12px; padding: 12px 25px;">
+                <i class="fas fa-print"></i> Cetak Laporan
+            </button>
+        </div>
+    </div>
+
+    <div class="report-stats-grid-v2" style="margin-top: 30px;">
+        <!-- Row 1 Cards -->
+        <div class="report-card-v2">
+            <div class="report-card-icon">
+                <i class="fas fa-cube"></i>
+            </div>
+            <div class="report-card-info">
+                <h2>{{ total_assets }}</h2>
+                <span>Total Aset</span>
+            </div>
+        </div>
+
+        <div class="report-card-v2">
+            <div class="report-card-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="report-card-info">
+                <h2>{{ good_assets }}</h2>
+                <span>Kondisi Baik</span>
+            </div>
+        </div>
+
+        <div class="report-card-v2">
+            <div class="report-card-icon">
+                <i class="fas fa-tools"></i>
+            </div>
+            <div class="report-card-info">
+                <h2>{{ total_assets - good_assets }}</h2>
+                <span>Perlu Perbaikan</span>
+            </div>
+        </div>
+
+        <!-- Row 2 Full Width Card -->
+        <div class="report-summary-full">
+            <div class="report-card-v2">
+                <div class="report-card-icon">
+                    <i class="fas fa-coins"></i>
+                </div>
+                <div class="report-card-info">
+                    <h2>{{ total_items }}</h2>
+                    <span>Total Unit Barang</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="report-data-section">
+        <div class="report-data-header">
+            <h3>Rincian Data Aset</h3>
+        </div>
+
+        <table class="report-table-v2">
+            <thead>
+                <tr>
+                    <th style="width: 120px;">KODE</th>
+                    <th>NAMA ASET</th>
+                    <th>JENIS</th>
+                    <th>LOKASI</th>
+                    <th style="width: 100px;">TAHUN</th>
+                    <th style="width: 130px;">KONDISI</th>
+                    <th style="width: 150px;">REKOMENDASI</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for asset in assets %}
+                <tr>
+                    <td class="report-kode-cell">{{ asset.kode_aset }}</td>
+                    <td class="report-name-cell">{{ asset.nama_aset }}</td>
+                    <td style="color: #64748b;">{{ asset.jenis_aset }}</td>
+                    <td style="color: #64748b;">{{ asset.lokasi }}</td>
+                    <td style="color: #64748b;">{{ asset.tahun_pengadaan }}</td>
+                    <td>
+                        {% if 'Baik' in asset.kondisi %}
+                        <span class="status-text baik">Baik</span>
+                        {% elif 'Rusak' in asset.kondisi %}
+                        <span class="status-text needs-repair">{{ asset.kondisi }}</span>
+                        {% else %}
+                        <span class="status-text waiting">{{ asset.kondisi }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span
+                            class="recommendation-badge {{ 'routine' if 'Rutin' in asset.rekomendasi else 'urgent' if 'Service' in asset.rekomendasi else 'replace' if 'Ganti' in asset.rekomendasi else 'wait' }}">
+                            {{ asset.rekomendasi }}
+                        </span>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" style="text-align: center; padding: 50px; color: #94a3b8;">
+                        Belum ada data laporan yang tersedia.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    @media print {
+        @page {
+            size: landscape;
+            margin: 1cm;
+        }
+
+        body * {
+            visibility: hidden;
+        }
+
+        .printable-wrapper,
+        .printable-wrapper * {
+            visibility: visible;
+        }
+
+        .printable-wrapper {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            background: white;
+            padding: 0;
+        }
+
+        .header-actions {
+            display: none !important;
+        }
+
+        /* Essential Reset for Print */
+        .report-stats-grid-v2 {
+            display: flex !important;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 20px !important;
+        }
+
+        /* Adjust Full Width Card to be part of the grid or smaller */
+        .report-summary-full {
+            margin-top: 0 !important;
+            grid-column: span 1;
+            /* Make it fit in the grid if possible, or keep separate */
+        }
+
+        /* Let's actually just hide the big cards to save space if needed, 
+           but for now let's try to fit them differently or keep them as is but smaller */
+
+        .report-card-v2 {
+            border: 1px solid #000 !important;
+            box-shadow: none !important;
+            padding: 10px !important;
+            flex: 1;
+        }
+
+        .report-card-v2 h2 {
+            font-size: 1.4rem !important;
+            margin-bottom: 2px !important;
+        }
+
+        .report-card-v2 span {
+            font-size: 0.7rem !important;
+        }
+
+        .report-data-header h3 {
+            margin-top: 20px !important;
+            margin-bottom: 10px !important;
+            font-size: 1.1rem !important;
+        }
+
+        .report-table-v2 {
+            width: 100% !important;
+            border-collapse: collapse !important;
+            font-size: 0.8rem !important;
+            /* Even smaller */
+            table-layout: fixed;
+            /* Enforce strict column widths */
+        }
+
+        .report-table-v2 th,
+        .report-table-v2 td {
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .report-table-v2 th {
+            background-color: #f1f5f9 !important;
+            color: black !important;
+            font-weight: 700 !important;
+            text-transform: uppercase;
+            font-size: 0.7rem !important;
+            padding: 6px 4px !important;
+            border: 1px solid #000 !important;
+        }
+
+        .report-table-v2 td {
+            color: black !important;
+            padding: 6px 4px !important;
+            border: 1px solid #000 !important;
+            vertical-align: middle !important;
+        }
+
+        /* Adjusted Column Widths for Landscape */
+        .report-table-v2 th:nth-child(1) {
+            width: 12%;
+        }
+
+        /* KODE */
+        .report-table-v2 th:nth-child(2) {
+            width: 25%;
+        }
+
+        /* NAMA */
+        .report-table-v2 th:nth-child(3) {
+            width: 15%;
+        }
+
+        /* JENIS */
+        .report-table-v2 th:nth-child(4) {
+            width: 20%;
+        }
+
+        /* LOKASI */
+        .report-table-v2 th:nth-child(5) {
+            width: 8%;
+            text-align: center;
+        }
+
+        /* TAHUN */
+        .report-table-v2 th:nth-child(6) {
+            width: 15%;
+            text-align: center;
+        }
+
+        /* KONDISI */
+        .report-table-v2 th:nth-child(7) {
+            width: 15%;
+            text-align: center;
+        }
+
+        /* REKOMENDASI */
+
+        .report-table-v2 td:nth-child(5),
+        .report-table-v2 td:nth-child(6),
+        .report-table-v2 td:nth-child(7) {
+            text-align: center;
+        }
+
+        /* Ensure text visibility */
+        h1,
+        h2,
+        h3,
+        p,
+        span,
+        div {
+            color: black !important;
+        }
+    }
+</style>
+{% endblock %}

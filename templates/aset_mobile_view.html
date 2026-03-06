@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asset Digital Profile - MA Al-Mufassir</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #14532d;
+            --primary-dark: #052e16;
+            --accent: #16a34a;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-sub: #64748b;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Gradient Background like Registration */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 250px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            z-index: -1;
+            border-bottom-left-radius: 40px;
+            border-bottom-right-radius: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .mobile-container {
+            width: 100%;
+            max-width: 400px;
+            background: var(--card-bg);
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .header-bg {
+            background: #f1f5f9;
+            padding: 30px 20px 40px;
+            text-align: center;
+            position: relative;
+        }
+
+        /* Decorative patterns matching ID Card */
+        .pattern-circle {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            opacity: 0.1;
+            z-index: 0;
+        }
+
+        .p-1 {
+            top: -20px;
+            left: -20px;
+            background: #fbbf24;
+        }
+
+        .p-2 {
+            bottom: 10px;
+            right: 10px;
+            background: #3b82f6;
+        }
+
+        .logo-box {
+            width: 70px;
+            height: 70px;
+            background: white;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: var(--primary);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 2;
+            border: 2px solid white;
+        }
+
+        .header-titles h1 {
+            margin: 0;
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--text-main);
+            letter-spacing: -0.5px;
+        }
+
+        .header-titles p {
+            margin: 5px 0 0;
+            font-size: 0.8rem;
+            color: var(--text-sub);
+            font-weight: 500;
+        }
+
+        .content-body {
+            padding: 0 25px 30px;
+            position: relative;
+            top: -20px;
+        }
+
+        .status-card {
+            background: white;
+            padding: 15px;
+            border-radius: 16px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.03);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .status-badge {
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .st-ok {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .st-bad {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .detail-group {
+            margin-bottom: 20px;
+        }
+
+        .label {
+            display: block;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-sub);
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .value {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-main);
+            border-bottom: 1px solid #f1f5f9;
+            padding-bottom: 10px;
+            display: block;
+        }
+
+        .code-display {
+            font-family: 'Courier New', monospace;
+            background: #f8fafc;
+            padding: 12px;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: 800;
+            color: var(--text-main);
+            letter-spacing: 1px;
+            border: 1px dashed #cbd5e1;
+            margin-bottom: 25px;
+        }
+
+        .footer-action {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .btn-login-small {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 0.85rem;
+            padding: 10px 20px;
+            background: #f0fdf4;
+            border-radius: 30px;
+            transition: all 0.2s;
+        }
+
+        .btn-login-small:hover {
+            background: #dcfce7;
+        }
+
+        .verified-tick {
+            width: 20px;
+            height: 20px;
+            background: #10b981;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.6rem;
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            border: 2px solid white;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="mobile-container">
+        <!-- Header -->
+        <div class="header-bg">
+            <div class="pattern-circle p-1"></div>
+            <div class="pattern-circle p-2"></div>
+
+            <div class="logo-box">
+                <img src="{{ url_for('static', filename='logo_sekolah.png') }}" alt="Logo MA"
+                    style="width: 65%; height: 65%; object-fit: contain;">
+                <div class="verified-tick"><i class="fas fa-check"></i></div>
+            </div>
+
+            <div class="header-titles">
+                <h1>MA AL MUFASSIR</h1>
+                <p>Official Digital Asset Record</p>
+            </div>
+        </div>
+
+        <!-- Body -->
+        <div class="content-body">
+
+            <div class="code-display">
+                {{ aset.kode_aset }}
+            </div>
+
+            <div class="status-card">
+                <div>
+                    <span style="display:block; font-size: 0.7rem; color: #64748b; margin-bottom: 2px;">Condition</span>
+                    <span style="font-weight: 700; font-size: 0.95rem;">{{ aset.kondisi }}</span>
+                </div>
+                <div class="status-badge {{ 'st-ok' if 'Baik' in aset.kondisi else 'st-bad' }}">
+                    <i class="fas fa-circle" style="font-size: 0.5rem;"></i>
+                    {{ 'Operational' if 'Baik' in aset.kondisi else 'Issue Reported' }}
+                </div>
+            </div>
+
+            <!-- Details -->
+            <div class="detail-group">
+                <span class="label">Item Name</span>
+                <span class="value">{{ aset.nama_aset }}</span>
+            </div>
+
+            <div class="detail-group">
+                <span class="label">Category / Type</span>
+                <span class="value">{{ aset.jenis_aset }}</span>
+            </div>
+
+            <div class="detail-group">
+                <span class="label">Assigned Location</span>
+                <span class="value">{{ aset.lokasi }}</span>
+            </div>
+
+            <div class="detail-group">
+                <span class="label">Specification</span>
+                <span class="value" style="font-size: 0.85rem; line-height: 1.4; color: #475569;">
+                    {{ aset.spesifikasi if aset.spesifikasi else 'No technical specifications recorded.' }}
+                </span>
+            </div>
+
+            <div class="footer-action">
+                <a href="{{ url_for('login') }}" class="btn-login-small">
+                    <i class="fas fa-lock"></i> Admin Login
+                </a>
+                <p style="margin-top: 20px; font-size: 0.65rem; color: #94a3b8;">
+                    &copy; 2026 Yayasan Pendidikan Al Mufassir
+                </p>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>

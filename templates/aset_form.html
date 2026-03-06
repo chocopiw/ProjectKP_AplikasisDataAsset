@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Page Title and Header -->
+<div class="page-title-group">
+    <a href="{{ url_for('daftar_aset') }}" class="icon-btn">
+        <i class="fas fa-arrow-left"></i>
+    </a>
+    <div>
+        <h1>{{ 'Edit Data Aset' if aset else 'Tambah Data Aset' }}</h1>
+        <p class="sub-title">{{ 'Perbarui informasi aset yang sudah terdaftar' if aset else 'Tambahkan aset baru ke
+            inventaris laboratorium' }}</p>
+    </div>
+</div>
+
+<div class="form-layout-grid">
+    <!-- Main Form Section -->
+    <div class="card-form-container">
+        <form method="post" id="assetForm">
+            <!-- Jenis Aset Dropdown -->
+            <div class="form-group">
+                <label class="form-label-top">Jenis Aset (Category)</label>
+                <select name="jenis_aset" id="jenis_aset" class="form-input" required onchange="handleTypeChange()">
+                    <option value="">Pilih Kategori Aset</option>
+                    <option value="System Computer" {{ 'selected' if aset and aset.jenis_aset=='System Computer' }}>
+                        System Computer (RM)</option>
+                    <option value="Hard Disk" {{ 'selected' if aset and aset.jenis_aset=='Hard Disk' }}>Hard Disk (HD)
+                    </option>
+                    <option value="Power Supply" {{ 'selected' if aset and aset.jenis_aset=='Power Supply' }}>Power
+                        Supply (PS)</option>
+                    <option value="Keyboard" {{ 'selected' if aset and aset.jenis_aset=='Keyboard' }}>Keyboard (KB)
+                    </option>
+                    <option value="Monitor" {{ 'selected' if aset and aset.jenis_aset=='Monitor' }}>Monitor (MN)
+                    </option>
+                    <option value="Printer" {{ 'selected' if aset and aset.jenis_aset=='Printer' }}>Printer (PR)
+                    </option>
+                    <option value="Laptop" {{ 'selected' if aset and aset.jenis_aset=='Laptop' }}>Laptop (LP)</option>
+                    <option value="Networking" {{ 'selected' if aset and aset.jenis_aset=='Networking' }}>Networking
+                        (NW)</option>
+                </select>
+                <p style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 8px;">Memilih jenis aset akan
+                    men-generate Kode Aset secara otomatis.</p>
+            </div>
+
+            <div class="form-group-grid">
+                <!-- Kode Aset (Auto-generated) -->
+                <div class="form-group">
+                    <label class="form-label-top">Kode Aset (Otomatis)</label>
+                    <input type="text" name="kode_aset" id="kode_aset" class="form-input"
+                        value="{{ aset.kode_aset if aset else '' }}" placeholder="--- Menunggu Pilihan ---" readonly
+                        required>
+                </div>
+                <!-- Nama Aset -->
+                <div class="form-group">
+                    <label class="form-label-top">Nama Aset</label>
+                    <input type="text" name="nama_aset" class="form-input" value="{{ aset.nama_aset if aset else '' }}"
+                        placeholder="Misal: Lenovo ThinkCentre M70" required>
+                </div>
+            </div>
+
+            <div class="form-group-grid">
+                <!-- Tahun Pengadaan -->
+                <div class="form-group">
+                    <label class="form-label-top">Tahun Pengadaan</label>
+                    <input type="number" name="tahun_pengadaan" class="form-input"
+                        value="{{ aset.tahun_pengadaan if aset else '2024' }}" required>
+                </div>
+                <!-- Lokasi -->
+                <div class="form-group">
+                    <label class="form-label-top">Lokasi</label>
+                    <input type="text" name="lokasi" class="form-input" value="{{ aset.lokasi if aset else '' }}"
+                        placeholder="Misal: Lab Komputer A" required>
+                </div>
+            </div>
+
+            <!-- Spesifikasi -->
+            <div class="form-group">
+                <label class="form-label-top">Spesifikasi</label>
+                <textarea name="spesifikasi" class="form-input" style="height: 120px; resize: vertical;"
+                    placeholder="Contoh: Core i5-10400, 8GB RAM, 256GB SSD">{{ aset.spesifikasi if aset else '' }}</textarea>
+            </div>
+
+            <!-- Kondisi Aset -->
+            <div class="form-group">
+                <label class="form-label-top">Kondisi Aset</label>
+                <div class="radio-group">
+                    <label class="radio-item">
+                        <input type="radio" name="kondisi" value="Baik" {{ 'checked' if not aset or aset.kondisi=='Baik'
+                            }}>
+                        Baik
+                    </label>
+                    <label class="radio-item">
+                        <input type="radio" name="kondisi" value="Rusak Ringan" {{ 'checked' if aset and
+                            aset.kondisi=='Rusak Ringan' }}>
+                        Rusak Ringan
+                    </label>
+                    <label class="radio-item">
+                        <input type="radio" name="kondisi" value="Rusak Berat" {{ 'checked' if aset and
+                            aset.kondisi=='Rusak Berat' }}>
+                        Rusak Berat
+                    </label>
+                </div>
+            </div>
+
+            <!-- Placeholder for Hidden Original Fields if any -->
+            <input type="hidden" name="jumlah" value="{{ aset.jumlah if aset else '1' }}">
+
+            <!-- Form Actions -->
+            <div style="margin-top: 40px; display: flex; justify-content: flex-end; gap: 15px;">
+                <a href="{{ url_for('daftar_aset') }}" class="btn-secondary">Batal</a>
+                <button type="submit" class="btn-primary">
+                    <i class="fas fa-save"></i> Simpan Aset
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Sidebar Section -->
+    <div class="form-sidebar">
+        <!-- QR Preview Card -->
+        <div class="preview-card">
+            <h4 style="margin: 0; font-size: 0.8rem; text-transform: uppercase; color: var(--text-secondary);">Preview
+                Label QR</h4>
+            <div class="dashed-box">
+                <i class="fas fa-qrcode" style="font-size: 3rem; margin-bottom: 15px;"></i>
+                <p style="font-size: 0.8rem; margin: 0; line-height: 1.4;">QR Code akan di-<br>generate otomatis
+                    setelah<br>Kode Aset tersedia</p>
+            </div>
+            <div style="display: flex; align-items: flex-start; gap: 10px; text-align: left;">
+                <i class="fas fa-info-circle" style="color: var(--primary-color); margin-top: 3px;"></i>
+                <p style="font-size: 0.75rem; color: var(--text-secondary); margin: 0;">Kode aset diformat
+                    berdasarkan:<br><strong>[Kategori]-[Tahun]-[No Urut]</strong></p>
+            </div>
+        </div>
+
+        <!-- Guidelines Card -->
+        <div class="guide-card">
+            <h4>Panduan Pengisian</h4>
+            <ul class="guide-list">
+                <li>Pilih <strong>Jenis Aset</strong> terlebih dahulu untuk menentukan prefiks penomoran.</li>
+                <li><strong>Tahun pengadaan</strong> akan digunakan untuk log depresiasi aset.</li>
+                <li>Pastikan deskripsi spesifikasi lengkap untuk keperluan audit.</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<script>
+    const categoryMap = {
+        'System Computer': 'RM',
+        'Hard Disk': 'HD',
+        'Power Supply': 'PS',
+        'Keyboard': 'KB',
+        'Monitor': 'MN',
+        'Printer': 'PR',
+        'Networking': 'NW',
+        'Laptop': 'LP',
+        'Lainnya': 'OT'
+    };
+
+    async function handleTypeChange() {
+        const typeSelect = document.getElementById('jenis_aset');
+        const codeInput = document.getElementById('kode_aset');
+        const selectedType = typeSelect.value;
+        const prefix = 'SC';
+
+        if (!selectedType) {
+            codeInput.value = '';
+            codeInput.placeholder = '--- Menunggu Pilihan ---';
+            return;
+        }
+
+        const sub = categoryMap[selectedType] || 'AS';
+
+        try {
+            // Updated API call to use new format SC-[SUB]-XXXX
+            const response = await fetch(`/aset/get_next_sequence?sub=${sub}`);
+            const data = await response.json();
+
+            // Set value for display (the backend will re-verify this on save)
+            codeInput.value = `${prefix}-${sub}-${data.next_num}`;
+
+            // Log for debugging (simulating what the user would see)
+            console.log(`Suggested Sequence for ${sub}: ${data.next_num}`);
+        } catch (error) {
+            console.error('Error generating code:', error);
+            codeInput.value = `${prefix}-${sub}-XXXX`;
+        }
+    }
+
+    // Initialize if Edit mode
+    window.onload = () => {
+        if ("{{ aset }}") {
+            // In Edit mode, we don't necessarily want to re-generate the code if it already exists
+            // but the mockup shows it's auto-generated. Usually, it's read-only for edit.
+        }
+    };
+</script>
+{% endblock %}
